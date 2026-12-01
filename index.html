@@ -77,7 +77,6 @@ button.sec{background:var(--mintsoft);color:#0b8a60}
         <div class="pins" id="pins"><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <div class="err" id="eLogin">&nbsp;</div>
         <div class="pad" id="pad"></div>
-      
       </div>
     </section>
 
@@ -87,14 +86,13 @@ button.sec{background:var(--mintsoft);color:#0b8a60}
         <strong>Movimientos</strong>
         <div id="movs" style="margin-top:6px"></div>
       </div>
-      
     </section>
 
     <section id="dest" class="hidden">
       <div class="card">
         <label for="nombre">Nombre del destinatario</label>
         <input id="nombre" placeholder="Ej: Daniela Dañobeytia" autocomplete="off" maxlength="40">
-        <label for="celular" style="margin-top:12px">Número de celular</label>
+        <label for="celular" style="margin-top:12px">Número de celular (opcional)</label>
         <input id="celular" type="tel" inputmode="numeric" placeholder="Ej: 987654321" autocomplete="off" maxlength="11">
       </div>
       <div class="card">
@@ -124,7 +122,7 @@ button.sec{background:var(--mintsoft);color:#0b8a60}
       <div class="card center">
         <div style="color:var(--muted)">Vas a enviar a:</div>
         <div class="who" id="cNombre"></div>
-        <div id="cCel" style="color:var(--muted);margin:-4px 0 8px"></div>
+        <div class="row" id="cCelRow"><span>Celular</span><span id="cCel"></span></div>
         <div class="row"><span>Monto</span><span id="cMonto"></span></div>
         <div class="row"><span>Destino</span><span id="cDestino"></span></div>
       </div>
@@ -143,7 +141,6 @@ button.sec{background:var(--mintsoft);color:#0b8a60}
         <div class="row"><span>Celular</span><span id="vCel"></span></div>
         <div class="row"><span>Destino</span><span id="vDestino"></span></div>
         <div class="row"><span>N.º de operación</span><span id="vOp"></span></div>
-    
       </div>
       <button id="btnRepetir">Volver a pagar</button>
       <button class="sec" id="btnInicio">Volver al inicio</button>
@@ -208,7 +205,9 @@ function realizar(nombre, monto, destino, cel){
   const reg = {nombre, monto, destino, cel, fecha:ahora, op:opNum(), dup};
   movs.unshift(reg); ultimo = reg;
   $('vMonto').textContent = money(monto);
-  $('vNombre').textContent = nombre; $('vCel').textContent = fCel(cel);
+  $('vNombre').textContent = nombre;
+  $('vCel').textContent = cel ? fCel(cel) : '';
+  $('vCel').parentElement.classList.toggle('hidden', !cel);
   $('vFecha').textContent = fFecha(ahora);
   $('vHora').textContent = fHora(ahora);
   $('vDestino').textContent = destino;
@@ -248,8 +247,9 @@ $('btnDestOk').onclick = () => {
   if(!v){ $('eDest').textContent = 'Escribe el nombre del destinatario.'; return; }
   if(!draft.destino){ $('eDest').textContent = 'Elige Yape, Plin o Bim.'; return; }
   const cel = $('celular').value.replace(/\D/g,'');
-  if(cel.length !== 9){ $('eDest').textContent = 'Ingresa un número de celular de 9 dígitos.'; return; }
-  draft.cel = cel; draft.nombre = v; $('amWho').textContent = v + ' · ' + draft.destino;
+  draft.cel = cel;
+  draft.nombre = v;
+  $('amWho').textContent = v + ' · ' + draft.destino;
   amt = ''; pintarAmt(); show('amount');
 };
 
@@ -276,7 +276,11 @@ $('btnAmtOk').onclick = () => {
   if(!(m > 0)){ $('eAmt').textContent = 'Ingresa un monto válido.'; return; }
   if(m > saldo){ $('eAmt').textContent = 'Saldo insuficiente (' + money(saldo) + ').'; return; }
   draft.monto = m;
-  $('cNombre').textContent = draft.nombre; $('cCel').textContent = fCel(draft.cel); $('cMonto').textContent = money(m); $('cDestino').textContent = draft.destino;
+  $('cNombre').textContent = draft.nombre;
+  $('cCel').textContent = draft.cel ? fCel(draft.cel) : '';
+  $('cCelRow').classList.toggle('hidden', !draft.cel);
+  $('cMonto').textContent = money(m);
+  $('cDestino').textContent = draft.destino;
   show('confirm');
 };
 
