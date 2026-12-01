@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Billetera de pruebas – UX</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--text:#1f2433;--muted:#7b8296;--head:#54428e;--mint:#10b981;--mintsoft:#e7f8f1;--line:#eceef3;--warn:#d9822b;--simbg:#fff4d9;--simtx:#8a5a00;--shadow:0 2px 10px rgba(30,36,60,.08);box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:440px;margin:0 auto;min-height:100vh}
+.head{background:var(--head);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 22px;border-radius:0 0 24px 24px}
+.head .row1{display:flex;align-items:center;gap:10px}
+.head h1{font-size:18px;margin:0;flex:1}
+.back{border:0;background:rgba(255,255,255,.18);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;cursor:pointer;margin:0;padding:0}
+.head small{opacity:.8;display:block;margin-top:14px;font-size:13px}
+.saldo{font-size:34px;font-weight:800;margin-top:2px}
+.body{padding:16px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow)}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-size:16px}
+input:focus{outline:2px solid var(--mint);border-color:transparent}
+button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:14px;background:var(--mint);color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sec{background:var(--mintsoft);color:#0b8a60}
+.hidden{display:none}
+.center{text-align:center}
+.mov{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0;border-top:1px solid var(--line);font-size:14px}
+.mov:first-of-type{border-top:0}
+.mov small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.mov b{white-space:nowrap}
+.tag{font-size:10px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:1px 5px;margin-left:6px}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{margin:0;padding:16px 6px;background:var(--bg);color:var(--text);border:2px solid var(--line);font-weight:700}
+.opt.sel{border-color:var(--mint);background:var(--mintsoft);color:#0b8a60}
+.pins{display:flex;justify-content:center;gap:12px;margin:18px 0 6px}
+.pins i{width:14px;height:14px;border-radius:50%;border:2px solid var(--head);display:block}
+.pins i.on{background:var(--head)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.pad button{margin:0;padding:16px;font-size:22px;background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.logo{width:60px;height:60px;border-radius:18px;background:var(--head);margin:6px auto 10px;display:grid;place-items:center;color:#fff;font-size:28px;font-weight:800}
+.err{color:var(--warn);font-size:13px;min-height:18px;margin-top:8px}
+.amtbox{text-align:center;padding:26px 0 10px}
+.amtbox .cur{font-size:26px;color:var(--muted);margin-right:8px}
+.amtbox .val{font-size:56px;font-weight:800;color:var(--head)}
+.who{font-size:20px;font-weight:800;color:var(--head);margin:6px 0}
+.check{width:64px;height:64px;border-radius:50%;background:var(--mint);color:#fff;font-size:36px;line-height:64px;margin:4px auto 8px}
+.big{font-size:38px;font-weight:800;margin:4px 0 12px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px;text-align:left}
+.row span:first-child{color:var(--muted)}
+.row span:last-child{font-weight:600;text-align:right;word-break:break-word}
+.voucher{position:relative;overflow:hidden}
+.simtag{text-align:right;font-size:11px;font-weight:500;color:#8f96a8;margin-top:10px}
+.sim{background:var(--simbg);color:var(--simtx);font-size:12px;font-weight:700;letter-spacing:.05em;padding:7px;border-radius:10px;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="head" id="head">
+    <div class="row1"><button class="back hidden" id="btnBack">←</button><h1 id="title">Mi billetera</h1></div>
+    <div id="saldoBox"><small>Saldo disponible</small><div class="saldo" id="saldo"></div></div>
+  </header>
+
+  <main class="body">
+
+    <section id="login" class="hidden">
+      <div class="card center">
+        <div class="logo">B</div>
+        <strong style="font-size:20px">Ingresa tu clave</strong>
+        <div class="pins" id="pins"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="err" id="eLogin">&nbsp;</div>
+        <div class="pad" id="pad"></div>
+        <div style="color:var(--muted);font-size:12px;margin-top:14px">Clave de prueba: 123456</div>
+        <div class="simtag" style="text-align:center">Simulación</div>
+      </div>
+    </section>
+
+    <section id="home" class="hidden">
+      <button id="btnEnviar" style="margin-top:0">Enviar dinero</button>
+      <div class="card" style="margin-top:14px">
+        <strong>Movimientos</strong>
+        <div id="movs" style="margin-top:6px"></div>
+      </div>
+      
+    </section>
+
+    <section id="dest" class="hidden">
+      <div class="card">
+        <label for="nombre">Nombre del destinatario</label>
+        <input id="nombre" placeholder="Ej: Daniela Dañobeytia" autocomplete="off" maxlength="40">
+        <label for="celular" style="margin-top:12px">Número de celular</label>
+        <input id="celular" type="tel" inputmode="numeric" placeholder="Ej: 987654321" autocomplete="off" maxlength="11">
+      </div>
+      <div class="card">
+        <label>¿A dónde va el dinero?</label>
+        <div class="opts">
+          <button class="opt" data-m="Yape">Yape</button>
+          <button class="opt" data-m="Plin">Plin</button>
+          <button class="opt" data-m="Bim">Bim</button>
+        </div>
+      </div>
+      <div class="err" id="eDest"></div>
+      <button id="btnDestOk">Continuar</button>
+    </section>
+
+    <section id="amount" class="hidden">
+      <div class="card center">
+        <div style="color:var(--muted);font-size:13px">Enviar a</div>
+        <div class="who" id="amWho"></div>
+        <div class="amtbox"><span class="cur">S/</span><span class="val" id="amVal">0</span></div>
+        <div class="err" id="eAmt">&nbsp;</div>
+      </div>
+      <div class="pad" id="padAmt"></div>
+      <button id="btnAmtOk">Continuar</button>
+    </section>
+
+    <section id="confirm" class="hidden">
+      <div class="card center">
+        <div style="color:var(--muted)">Vas a enviar a:</div>
+        <div class="who" id="cNombre"></div>
+        <div id="cCel" style="color:var(--muted);margin:-4px 0 8px"></div>
+        <div class="row"><span>Monto</span><span id="cMonto"></span></div>
+        <div class="row"><span>Destino</span><span id="cDestino"></span></div>
+      </div>
+      <button id="btnConfirmar">Confirmar envío</button>
+      <button class="sec" id="btnCancelar">Cancelar</button>
+    </section>
+
+    <section id="done" class="hidden">
+      <div class="card voucher center">
+        <div class="check">✓</div>
+        <strong>¡Pago realizado!</strong>
+        <div class="big" id="vMonto"></div>
+        <div class="who" id="vNombre" style="color:var(--text);font-size:18px"></div>
+        <div class="row"><span>Fecha</span><span id="vFecha"></span></div>
+        <div class="row"><span>Hora</span><span id="vHora"></span></div>
+        <div class="row"><span>Celular</span><span id="vCel"></span></div>
+        <div class="row"><span>Destino</span><span id="vDestino"></span></div>
+        <div class="row"><span>N.º de operación</span><span id="vOp"></span></div>
+        <div class="simtag">Simulación</div>
+      </div>
+      <button id="btnRepetir">Volver a pagar</button>
+      <button class="sec" id="btnInicio">Volver al inicio</button>
+    </section>
+
+  </main>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const SECS = ['login','home','dest','amount','confirm','done'];
+const meses = ['ene.','feb.','mar.','abr.','may.','jun.','jul.','ago.','set.','oct.','nov.','dic.'];
+const dias = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const CLAVE = '123456';
+let saldo = 250;
+let movs = [
+  {nombre:'Cliente de ejemplo 1', monto:12, destino:'Yape', fecha:new Date(Date.now()-86400000), dup:false},
+  {nombre:'Cliente de ejemplo 2', monto:8.5, destino:'Plin', fecha:new Date(Date.now()-86400000*2), dup:false},
+  {nombre:'Cliente de ejemplo 3', monto:20, destino:'Bim', fecha:new Date(Date.now()-86400000*3), dup:false}
+];
+let draft = {}, ultimo = null, actual = 'login';
+
+const money = n => 'S/ ' + n.toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fFecha = d => dias[d.getDay()] + ', ' + d.getDate() + ' ' + meses[d.getMonth()] + ' ' + d.getFullYear();
+function fHora(d, seg=true){
+  let h = d.getHours(), m = String(d.getMinutes()).padStart(2,'0'), s = String(d.getSeconds()).padStart(2,'0');
+  const ap = h >= 12 ? 'p. m.' : 'a. m.'; h = h % 12 || 12;
+  return h + ':' + m + (seg ? ':' + s : '') + ' ' + ap;
+}
+const fCorta = d => d.getDate() + ' ' + meses[d.getMonth()] + ' ' + d.getFullYear() + ' – ' + fHora(d,false);
+const fCel = c => c.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3');
+const opNum = () => String(Math.floor(Math.random()*90000000)+10000000);
+
+const TITULOS = {login:'Bienvenido', home:'Mi billetera', dest:'Enviar a', amount:'Monto', confirm:'Confirmar', done:'Listo'};
+function show(id){
+  actual = id;
+  SECS.forEach(x => $(x).classList.toggle('hidden', x !== id));
+  $('title').textContent = TITULOS[id];
+  $('saldoBox').classList.toggle('hidden', id !== 'home');
+  $('btnBack').classList.toggle('hidden', !['dest','amount','confirm'].includes(id));
+  window.scrollTo(0,0);
+}
+
+function renderHome(){
+  $('saldo').textContent = money(saldo);
+  const box = $('movs'); box.textContent = '';
+  movs.forEach(p => {
+    const row = document.createElement('div'); row.className = 'mov';
+    const l = document.createElement('div');
+    const n = document.createElement('span'); n.textContent = p.nombre + ' · ' + p.destino; l.appendChild(n);
+    if(p.dup){ const t = document.createElement('span'); t.className = 'tag'; t.textContent = 'POSIBLE DUPLICADO'; l.appendChild(t); }
+    const sm = document.createElement('small'); sm.textContent = fCorta(p.fecha); l.appendChild(sm);
+    const r = document.createElement('b'); r.textContent = '- ' + money(p.monto);
+    row.append(l, r); box.appendChild(row);
+  });
+  show('home');
+}
+
+function realizar(nombre, monto, destino, cel){
+  const ahora = new Date();
+  const dup = movs.some(p => p.nombre.toLowerCase() === nombre.toLowerCase() && p.monto === monto && (ahora - p.fecha) < 5*60*1000);
+  saldo = Math.round((saldo - monto)*100)/100;
+  const reg = {nombre, monto, destino, cel, fecha:ahora, op:opNum(), dup};
+  movs.unshift(reg); ultimo = reg;
+  $('vMonto').textContent = money(monto);
+  $('vNombre').textContent = nombre; $('vCel').textContent = fCel(cel);
+  $('vFecha').textContent = fFecha(ahora);
+  $('vHora').textContent = fHora(ahora);
+  $('vDestino').textContent = destino;
+  $('vOp').textContent = reg.op;
+  show('done');
+}
+
+/* Login con PIN de 6 dígitos */
+let pin = '';
+function pintarPins(){ document.querySelectorAll('#pins i').forEach((d,i) => d.classList.toggle('on', i < pin.length)); }
+['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k => {
+  const b = document.createElement('button'); b.textContent = k;
+  if(!k) b.style.visibility = 'hidden';
+  b.onclick = () => {
+    if(k === '⌫') pin = pin.slice(0,-1); else if(pin.length < 6) pin += k;
+    pintarPins(); $('eLogin').textContent = '\u00a0';
+    if(pin.length === 6){
+      if(pin === CLAVE){ pin = ''; pintarPins(); renderHome(); }
+      else { $('eLogin').textContent = 'Clave incorrecta'; pin = ''; setTimeout(pintarPins, 250); }
+    }
+  };
+  $('pad').appendChild(b);
+});
+
+/* Destinatario + destino */
+document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel'); draft.destino = b.dataset.m; $('eDest').textContent = '';
+});
+$('btnEnviar').onclick = () => {
+  draft = {}; $('nombre').value = ''; $('celular').value = ''; $('eDest').textContent = '';
+  document.querySelectorAll('.opt').forEach(x => x.classList.remove('sel'));
+  show('dest');
+};
+$('btnDestOk').onclick = () => {
+  const v = $('nombre').value.trim();
+  if(!v){ $('eDest').textContent = 'Escribe el nombre del destinatario.'; return; }
+  if(!draft.destino){ $('eDest').textContent = 'Elige Yape, Plin o Bim.'; return; }
+  const cel = $('celular').value.replace(/\D/g,'');
+  if(cel.length !== 9){ $('eDest').textContent = 'Ingresa un número de celular de 9 dígitos.'; return; }
+  draft.cel = cel; draft.nombre = v; $('amWho').textContent = v + ' · ' + draft.destino;
+  amt = ''; pintarAmt(); show('amount');
+};
+
+/* Monto con teclado propio */
+let amt = '';
+function pintarAmt(){ $('amVal').textContent = amt || '0'; $('eAmt').textContent = '\u00a0'; }
+['1','2','3','4','5','6','7','8','9','.','0','⌫'].forEach(k => {
+  const b = document.createElement('button'); b.textContent = k;
+  b.onclick = () => {
+    if(k === '⌫'){ amt = amt.slice(0,-1); }
+    else if(k === '.'){ if(!amt.includes('.')) amt = (amt || '0') + '.'; }
+    else {
+      const dec = amt.split('.')[1];
+      if(dec !== undefined && dec.length >= 2) return;
+      if(amt.replace('.','').length >= 7) return;
+      amt = (amt === '0') ? k : amt + k;
+    }
+    pintarAmt();
+  };
+  $('padAmt').appendChild(b);
+});
+$('btnAmtOk').onclick = () => {
+  const m = Math.round(parseFloat(amt)*100)/100;
+  if(!(m > 0)){ $('eAmt').textContent = 'Ingresa un monto válido.'; return; }
+  if(m > saldo){ $('eAmt').textContent = 'Saldo insuficiente (' + money(saldo) + ').'; return; }
+  draft.monto = m;
+  $('cNombre').textContent = draft.nombre; $('cCel').textContent = fCel(draft.cel); $('cMonto').textContent = money(m); $('cDestino').textContent = draft.destino;
+  show('confirm');
+};
+
+$('btnBack').onclick = () => show(actual === 'dest' ? 'home' : actual === 'amount' ? 'dest' : 'amount');
+$('btnConfirmar').onclick = () => realizar(draft.nombre, draft.monto, draft.destino, draft.cel);
+$('btnCancelar').onclick = renderHome;
+$('btnRepetir').onclick = () => {
+  if(!ultimo) return;
+  if(ultimo.monto > saldo){ alert('Saldo insuficiente para repetir el pago.'); return; }
+  realizar(ultimo.nombre, ultimo.monto, ultimo.destino, ultimo.cel);
+};
+$('btnInicio').onclick = renderHome;
+show('login');
+</script>
+</body>
+</html>
